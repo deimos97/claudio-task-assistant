@@ -8,10 +8,11 @@ import { DEPLOY_STATUS_FILE, localNow } from './config.ts';
 import { publish } from './bus.ts';
 import { InputError, isPastEvent, upcoming } from './items.ts';
 import { assetsSummary, listRoutines } from './routines.ts';
+import { moduleNudges, seeModuleNudge } from './modules.ts';
 
 export type Nudge = {
   key: string;
-  kind: 'briefing' | 'routine' | 'reading' | 'event' | 'deploy';
+  kind: 'briefing' | 'routine' | 'reading' | 'event' | 'deploy' | string; // string: nombre de una app de casa (finanzas…)
   label: string;   // lo que se ve en el botón
   ask: string;     // lo que se le manda a Claudio al tocarlo
 };
@@ -66,12 +67,21 @@ export function nudges(): Nudge[] {
     out.push({ key: `reading:${c.id}`, kind: 'reading', label: `${cap(c.asset)}: ¿cuántos ${c.unit}?`, ask: `Pregúntame cuántos ${c.unit} tiene ${c.asset}.` });
   }
 
+  // Los de las apps de casa (finanzas…) van detrás: lo de la casa primero
+  out.push(...moduleNudges());
+
   const seen = seenToday();
   return out.filter((n) => !seen.has(n.key)).slice(0, MAX);
 }
 
 /** Tocado o descartado: no vuelve a salir hoy. */
 export function seeNudge(key: unknown): void {
+  // Avisos de las apps: los guarda la propia app
+  if (typeof key === 'string' && key.startsWith('mod:')) {
+    if (!seeModuleNudge(key)) throw new InputError('aviso desconocido');
+    publish('items');
+    return;
+  }
   if (typeof key !== 'string' || !/^(briefing|deploy|(routine|reading|event):\d+)$/.test(key)) throw new InputError('aviso desconocido');
   db.prepare('INSERT OR IGNORE INTO nudges_seen (key, day) VALUES (?, ?)').run(key, localNow().date);
   // Limpieza: lo de hace más de una semana ya no sirve

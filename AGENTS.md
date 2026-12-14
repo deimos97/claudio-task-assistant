@@ -21,6 +21,7 @@ iPhone 11 (PWA en modo kiosco)  ──►  Backend Claudio (Mac mini)  ──►
 - **LLM:** Claude Haiku vía API con herramientas (`create_event`, `log_reading`, `complete_task`, `list_upcoming`, `add_roadmap_item`…). Sin modelo local en el iPhone.
 - **Voz:** el navegador corta frases por energía (VAD) → whisper.cpp en el Mac mini las transcribe → si empiezan por "Claudio", pitido / orden → Haiku → voz (Jorge con `say` en español, Kokoro Heart en inglés) → altavoz. Ver `docs/voz.md`.
 - **Calendario:** Claudio es dueño de sus eventos; se sincronizan hacia Google Calendar.
+- **Apps de casa:** finanzas (y en el futuro fitness) son apps aparte con su BD y su web. Claudio las ve por API local: un resumen en cada turno, sus herramientas y sus avisos. Ver `docs/modulos.md`.
 
 ## Stack y estructura
 
@@ -39,6 +40,7 @@ server/view.ts         lo que enseña el panel: "Próximo" o la vista que pide C
 server/weather.ts      tiempo de Open-Meteo (caché 15 min)
 server/nudges.ts       avisos que esperan en pantalla a que se toquen (resumen, rutinas, km, citas pasadas)
 server/chat.ts         chat con Claude Haiku (claude-haiku-5-5) y sus herramientas
+server/modules.ts      apps de casa (finanzas…): su resumen, herramientas y avisos por el contrato de módulo (127.0.0.1)
 server/bus.ts          avisos en vivo (SSE) a todas las pantallas
 server/voice.ts        voz: whisper (127.0.0.1:3120) para entender; para hablar, Jorge/Mónica con el servicio de voz (127.0.0.1:3122, `say` de respaldo) y Kokoro Heart (en, 127.0.0.1:3121)
 web/index.html         página única: ojos y avisos arriba, panel abajo, pie (tiempo, fecha, conexión, micro, cámara, menú)
@@ -121,3 +123,4 @@ Datos fuera del repo, en `~/.claudio/`: `dev/` y `prod/` (BD y copias), `models/
 | Tocar la BD, migraciones, copias, el chat con Haiku, sus herramientas, listas, rutinas o la clave de Anthropic | `docs/backend.md` |
 | Tocar la interfaz: panel dinámico, pie, menú, avisos, cámara, ojos, gestión | `docs/interfaz.md` |
 | Tocar la voz: micro, wake word, whisper, `say` | `docs/voz.md` |
+| Conectar otra app (finanzas, fitness…) o cambiar lo que Claudio ve de ellas | `docs/modulos.md` |

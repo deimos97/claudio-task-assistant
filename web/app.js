@@ -836,7 +836,7 @@ applyRole();
 // Claudio no habla solo (podría no haber nadie). Lo que quiere decir o preguntar
 // (resumen de la mañana, "¿has cambiado la arena?", "¿cuántos km lleva el coche?") sale
 // como botón bajo los ojos; al tocarlo, lo pregunta (en voz alta si el micro está activo).
-const NUDGE_ICON = { briefing: '☀️', routine: '🔁', reading: '🔢', event: '📅', deploy: '⚠️' };
+const NUDGE_ICON = { briefing: '☀️', routine: '🔁', reading: '🔢', event: '📅', deploy: '⚠️', finanzas: '💶', fitness: '💪' };
 let nudgeKeys = '';
 async function loadNudges() {
   try {

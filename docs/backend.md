@@ -49,6 +49,7 @@ Todo en **hora local de Madrid** como texto que ordena bien: `"YYYY-MM-DD"` (tod
   - Listas: `list_add` (crea la lista si no existe; no duplica lo pendiente), `list_check`, `list_edit`, `list_remove`, `list_clear`.
   - Mantenimiento: `create_routine`, `update_routine`, `routine_done`, `routine_history`, `delete_routine`, `log_reading`.
   - Pantalla: `show` (ver `docs/interfaz.md`).
+  - Apps de casa: las de cada app (`finance_*`…), que se piden y ejecutan por HTTP (`server/modules.ts`, ver `docs/modulos.md`). Su resumen va también en la foto del estado.
   - Un error de validación vuelve al modelo como `tool_result` con `is_error`, para que lo corrija o lo diga.
 - Una sola conversación para todas las pantallas; los turnos se atienden de uno en uno. Se guardan solo el texto del usuario y la respuesta final (`chat_messages`); el contexto son los últimos 20 mensajes **de las últimas 3 horas**.
 - En cada turno se le da **una foto del estado con ids** (bloque dinámico del `system`, detrás de la parte en caché): agenda pendiente, rutinas con su próxima fecha, listas con sus entradas pendientes, contadores con su ritmo, categorías en uso y el tiempo. Contesta con ella sin llamar a `list_items`, y sabe los ids para cambiar cosas.
