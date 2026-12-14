@@ -98,6 +98,7 @@
 
 - [x] Contrato de módulo y cliente (`server/modules.ts`): resumen de cada app en cada turno, sus herramientas y sus avisos (2026-12-14)
 - [x] Finanzas conectada en dev (repo `deimos97/finanzas`, :3131) y probada: Claudio contesta con el resumen y usa `finance_sql` (2026-12-14)
+- [ ] Llevar el cliente de módulos a prod: PR `dev → main` de Claudio (sin él, Claudio prod no ve finanzas). Hacerlo después del primer despliegue de finanzas (PR #1 de `deimos97/finanzas`), porque prod apunta a `:3130`
 - [ ] Recordatorios vinculados: items con `source`/`ref` (migración 007) creados por una app y que abren esa app al tocarlos
 - [ ] Fitness con el mismo contrato
 
