@@ -94,12 +94,20 @@
 - [ ] Sincronización con Google Calendar (calendario dedicado "Claudio"); necesita un proyecto en Google Cloud con OAuth
 - [ ] Voz definitiva en castellano con carácter de "robot Disney" (entrañable, expresivo; no efectos robóticos): clonar en local (Chatterbox/F5) con una grabación de referencia, o voz diseñada en la nube (ElevenLabs)
 
+## Fase 6 — Apps de casa (finanzas, fitness)
+
+- [x] Contrato de módulo y cliente (`server/modules.ts`): resumen de cada app en cada turno, sus herramientas y sus avisos (2026-12-14)
+- [x] Finanzas conectada en dev (repo `deimos97/finanzas`, :3131) y probada: Claudio contesta con el resumen y usa `finance_sql` (2026-12-14)
+- [ ] Recordatorios vinculados: items con `source`/`ref` (migración 007) creados por una app y que abren esa app al tocarlos
+- [ ] Fitness con el mismo contrato
+
 ## Deuda técnica
 
 - [x] Despliegue automático al mergear a `main`: el Mac mini mira `origin/main` cada minuto y ejecuta `deploy.sh` (2026-11-18)
 - [x] Si un despliegue automático falla, Claudio lo avisa: punto naranja y aviso en pantalla (`~/.claudio/deploy-status.json`) (2026-11-18)
 - [x] Cuando se le da hora a una tarea ("la limpieza dental el jueves a las 17:00"), Claudio la dejaba como tarea con hora en vez de pasarla a evento: regla en el prompt ("si te dan hora, es un evento") (2026-11-18)
 - [ ] El chat de la API no tiene login en la red de casa: cualquiera en la Wi-Fi puede usarlo (y gastar API). Bajo riesgo hoy; revisar si se abre más
+- [ ] **Finanzas por el chat sin login:** desde la Wi-Fi de casa cualquiera puede preguntar a Claudio por las finanzas de Javier (el prompt le dice que no se lo cuente a Ana, pero no es una barrera). Opciones: herramientas `finance_*` solo cuando habla Javier desde su móvil, o pedir login también en casa salvo al kiosco
 - [ ] Sesión más larga fuera de casa: si molesta volver a entrar cada 12 h, "recordarme" en el home-portal (decidido en vez de emparejar dispositivos)
 
 - [x] El icono PNG tenía esquinas transparentes; ahora es un cuadrado opaco en pixel art (2026-11-17)
@@ -108,6 +116,7 @@
 
 | Fecha | Decisión | Por qué |
 |---|---|---|
+| 2026-12-14 | Apps de casa (finanzas, fitness…) separadas, cada una con su BD y su web; Claudio las ve por un contrato HTTP local (`/api/module/*`), nunca por BD compartida | Migraciones y fallos independientes, datos sensibles aparte; añadir una app es implementar 5 endpoints |
 | 2026-11-18 | Voz: servicio en Swift con las voces de macOS ya cargadas, `say` de respaldo | Mismo Jorge, 0,7 s → 0,05 s por frase, sin dependencias ni red |
 | 2026-11-18 | Detector de caras con MediaPipe en el iPhone (WebAssembly), servido desde el Mac mini | El iPhone va sobrado, no necesita red ni CDN y no manda imágenes a ningún sitio |
 | 2026-11-18 | Detector propio de «Claudio»: no por ahora | La transcripción con whisper ya lo detecta bien; se revisa si aparecen falsos positivos o el Mac va cargado |

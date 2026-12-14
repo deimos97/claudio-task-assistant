@@ -11,6 +11,7 @@ import { addToList, allLists, checkEntries, clearList, entries, removeEntries, u
 import { assetsSummary, createRoutine, deleteRoutine, doneRoutine, listRoutines, logReading, routineLog, updateRoutine } from './routines.ts';
 import { buildView, checkSpec, PRIORITY_LABEL, type ViewSpec } from './view.ts';
 import { weather, weatherText } from './weather.ts';
+import { isModuleTool, moduleSummaries, moduleTools, runModuleTool } from './modules.ts';
 
 const MODEL = 'claude-haiku-5-5';
 // Precios de Haiku 5.5 en USD por millón de tokens (prompts < 100K). Caché: lectura 0,1×, escritura 1,25×.
@@ -61,6 +62,7 @@ Cómo usas las herramientas:
 - Citas que ya pasaron sin marcar (salen como "ya pasó, sin confirmar"): cuando digan que la tuvieron, complete_item; si no fueron, ofrece cambiarla de fecha (update_item).
 - Avisos: no hablas por tu cuenta. Lo que quieres preguntar sale en pantalla como aviso y, cuando lo tocan, te llega como "Pregúntame si…" o "Dame el resumen de hoy". Entonces haz tú la pregunta a quien te habla (tú, en segunda persona), corta y natural, y termina con ella, sin explicar qué harás después ("¿Has cambiado ya la arena? ¿Cuándo?", "¿Cuántos km lleva el coche?", "¿Fuiste al fisio ayer?"). Apunta la respuesta cuando llegue (routine_done con la fecha que digan, log_reading, complete_item). Si te preguntan "¿qué querías?", pregunta por los avisos pendientes de la agenda, de uno en uno.
 - Resumen de hoy: en dos o tres frases, el tiempo, lo de hoy (citas con hora, tareas que vencen o son importantes, rutinas que tocan) y lo que conviene no olvidar mañana; y show con days 1 y sort "priority". Si te habla alguien, lo suyo y lo compartido.
+- Apps de casa: Javier tiene otras apps conectadas contigo (ahora, Finanzas: sus cuentas de ING, BBVA y Revolut, gastos, ingresos, categorías y presupuestos; son solo de Javier, no de Ana). En la foto del estado va un resumen de cada una y tienes sus herramientas (finance_…). Contesta con el resumen si basta; si no, usa las herramientas (finance_sql para preguntas raras). En las herramientas los importes van en céntimos; dilos siempre en euros y redondeados ("unos 230 €"). Lo de finanzas no se lo cuentes a Ana.
 - Tras hacer cambios, confírmalos en una frase.
 - No digas que has hecho algo si la herramienta ha dado error.
 
@@ -423,6 +425,7 @@ async function agendaText(): Promise<string> {
   if (dep && !dep.ok) out.push(`Último despliegue a producción: FALLÓ (${dep.commit}, ${dep.at}). Producción puede seguir con la versión anterior o a medias; lo arregla Javier (o Claude Code) mirando ~/Library/Logs/claudio-deploy.log. Final de la salida:\n${dep.output}`);
   if (pending.length) out.push(`Avisos pendientes en pantalla (aún sin preguntar):\n${pending.map((n) => `- ${n.label}`).join('\n')}`);
 
+  out.push(...await moduleSummaries());
   out.push(weatherText(await weather()));
   return out.join('\n\n');
 }
@@ -466,6 +469,7 @@ async function turn(text: string, who: Who | null, onText?: (delta: string) => v
     { type: 'text', text: `Ahora: ${now.weekday} ${now.stamp} (Europe/Madrid).\nTe habla: ${who ? PEOPLE[who].name : 'no se sabe quién (Javier o Ana)'}.\n\n${await agendaText()}` },
   ];
 
+  const turnTools = [...tools, ...await moduleTools()];
   let changed = false;
   const state: TurnState = { view: null, auto: null };
   let reply = '';
@@ -481,7 +485,7 @@ async function turn(text: string, who: Who | null, onText?: (delta: string) => v
       max_tokens: 16000,
       output_config: { effort: 'low' },
       system,
-      tools,
+      tools: turnTools,
       messages,
     });
     let stepText = '';
@@ -508,6 +512,11 @@ async function turn(text: string, who: Who | null, onText?: (delta: string) => v
     for (const block of res.content) {
       if (block.type !== 'tool_use') continue;
       try {
+        // Herramientas de las apps de casa (finanzas…): no cambian nada de Claudio
+        if (isModuleTool(block.name)) {
+          results.push({ type: 'tool_result', tool_use_id: block.id, content: await runModuleTool(block.name, block.input) });
+          continue;
+        }
         results.push({ type: 'tool_result', tool_use_id: block.id, content: runTool(block.name, block.input, state) });
         if (!READ_ONLY.has(block.name)) changed = true;
       } catch (e) {
